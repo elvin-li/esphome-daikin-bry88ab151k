@@ -1,0 +1,15 @@
+# Secrets & local builds (never commit!)
+secrets.yaml
+examples/secrets.yaml
+*secret*
+.esphome/
+build/
+*.bin
+*.elf
+*.map
+*.ota
+*.bak
+*.tmp
+.DS_Store
+__pycache__/
+*.pyc
