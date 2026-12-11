@@ -17,7 +17,9 @@ def receive(sock, count):
     while len(data) < count:
         part = sock.recv(count - len(data))
         if not part:
-            raise RuntimeError('Device closed the connection before the full reply')
+            raise RuntimeError(
+                f'Device closed the connection after {bytes(data)!r} (expected {count} bytes)'
+            )
         data.extend(part)
     return bytes(data)
 
@@ -31,8 +33,12 @@ def exchange(sock, message, expected):
 
 
 def upload(sock, image, version):
-    exchange(sock, b'Kit2 Version Up', b'Okey')
-    exchange(sock, version.encode('ascii'), b'ToDo')
+    ok, reply, ending = probe(sock, version)
+    if not ok:
+        raise RuntimeError(
+            f'Version {version} was rejected by device ({reply!r} / {ending}); pass a higher --version'
+        )
+    print(f'{version} -> {reply.decode()}', flush=True)
     acknowledged = 0
     last_percent = -10
     for offset in range(0, len(image), 1024):
@@ -67,7 +73,7 @@ def upload(sock, image, version):
 
 
 def version_range(first, last):
-    pattern = r'SV\.\d{2}\.\d{2}\.\d{2}\.\d{2}'
+    pattern = r'SV\.[0-9]{2}\.[0-9]{2}\.[0-9]{2}\.[0-9]{2}'
     if not all(re.fullmatch(pattern, value) for value in (first, last)):
         raise ValueError('Version labels must have the form SV.02.00.01.16')
     prefix, start = first.rsplit('.', 1)
@@ -161,9 +167,14 @@ def main():
     digest = hashlib.sha256(image).hexdigest()
     if not re.fullmatch(r'[0-9a-fA-F]{64}', args.sha256) or digest != args.sha256.lower():
         parser.error(f'SHA256 mismatch: actual {digest}')
-    if not 24 <= len(image) <= 0x180000 or image[0] != 0xe9 or image[12:14] != b'\0\0':
-        parser.error('Expected an ESP32 application image no larger than 1.5 MiB, not factory.bin')
-    if args.version and not re.fullmatch(r'SV\.\d{2}\.\d{2}\.\d{2}\.\d{2}', args.version):
+    if (
+        not 288 <= len(image) <= 0x180000
+        or image[0] != 0xe9
+        or image[12:14] != b'\0\0'
+        or image[32:36] != b'\x32\x54\xcd\xab'
+    ):
+        parser.error('Expected an ESP32 application image no larger than 1.5 MiB, not factory.bin or bootloader.bin')
+    if args.version and not re.fullmatch(r'SV\.[0-9]{2}\.[0-9]{2}\.[0-9]{2}\.[0-9]{2}', args.version):
         parser.error('Version label must have the form SV.02.00.01.16')
     if image[-3:] == b'End' and len(image) % 1024 == 3:
         parser.error('Unsupported final three-byte End data block')
