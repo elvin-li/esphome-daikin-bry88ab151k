@@ -1,4 +1,4 @@
-# 大金空气质量检测仪 BRY88AB151K — 【全程免拆机】无线直刷 ESPHome 固件 (`v3.3.0`)
+# 大金空气质量检测仪 BRY88AB151K — 【全程免拆机】无线直刷 ESPHome 固件 (`v3.3.1`)
 
 **不用撬外壳、不用焊引脚、不用 USB 转 TTL 刷机线、不接任何电脑串口——原装机身插电，一根取卡针触发隐藏 Wi-Fi 即可全程无线首刷！**  
 将大金（Daikin）家用空气质量检测仪 **`BRY88AB151K`** 直接无线升级为 **[ESPHome](https://esphome.io/) `2026.11.3` / ESP-IDF `5.5.6`** 固件，约 30 秒变成全能本地环境监测与蓝牙 Mesh 节点。
@@ -11,22 +11,20 @@
 
 ---
 
-## 📦 预编译固件直接下载（`v3.3.0`）
+## 📦 预编译固件直接下载（`v3.3.1`）
 
-> 前往 **[Releases v3.3.0](https://github.com/elvin-li/esphome-daikin-bry88ab151k/releases/tag/v3.3.0)** 下载（下表支持一键直链下载）：
+> 前往 **[Releases v3.3.1](https://github.com/elvin-li/esphome-daikin-bry88ab151k/releases/tag/v3.3.1)** 下载（下表支持一键直链下载）：
 
-> ✨ **`v3.3.0` 体验与精度全面升级**：
-> - **冷启动温升动态补偿 + 连续风道联动**：基于 `esp_reset_reason()` 区分冷上电（`ESP_RST_POWERON`）与热重启/OTA，冷开机按 $\tau = 450\text{ s}$ 热平衡曲线平滑释放温补避免刚通电偏低，并在切换 `PM Interval = 0`（激光风扇常转）时自动联动减少 `0.8 °C` 机身热积聚偏差。
-> - **任意参考浓度手动校准 CO₂（`400–1500 ppm`）**：新增 `CO2 Calib Ref 校准参考值` 配置实体，支持室外 `400 ppm` 或室内高精参考表对标浓度一键校准 `CM1106`。
-> - **HA 数据库写负载降低约 85% & 极速冷启动**：关闭未占用 I²C 地址上电探测扫描（`scan: false`），诊断上报周期延长至 `300s` 并默认隐藏冗余通用堆实体（保留 `Max Block` 与真实 8-bit `Free DRAM / DRAM Frag`），`WiFi RSSI` 采用 `heartbeat: 300s / delta: 3.0 dB` 触发。
-> - （完整继承 `v3.2.x` 的 4 灯状态同步、BLE Mesh `0x2A` 防自锁、背面按键消抖与 10 秒恢复出厂等全部稳定特性。）
+> ✨ **`v3.3.1` 稳定微调**：
+> - 修复未接 PM 模块或切换 `停用并隐藏` 且 `PM Interval = 0` 时连续风扇 `-0.8 °C` 温补误减问题，并在切换 `PM Module` 模式或异常 `NaN` 偏移输入时实时重算温湿度补偿。
+> - （完整保留 `v3.3.0` 的 `ESP_RST_POWERON` 冷启动 $\tau = 450\text{ s}$ 热平衡曲线、`400–1500 ppm` 任意参考浓度 CO₂ 校准、HA 写库降载 85% 与 `i2c: scan: false` 等全部特性。）
 
 | 文件 | 大小 | SHA-256 | 用途 |
 | --- | --- | --- | --- |
-| [`daikin-bry88ab151k-v3.3.0.ota.bin`](https://github.com/elvin-li/esphome-daikin-bry88ab151k/releases/download/v3.3.0/daikin-bry88ab151k-v3.3.0.ota.bin) | `1,295,136 B` | `5ce5f8888f0b4252c5e331904e8a1d2b2c98cde2cb7b76e775ea32185b03a6ab` | **免拆机原厂无线首刷（TCP `8555`）**与后续无线 OTA |
-| [`daikin-bry88ab151k-v3.3.0.factory.bin`](https://github.com/elvin-li/esphome-daikin-bry88ab151k/releases/download/v3.3.0/daikin-bry88ab151k-v3.3.0.factory.bin) | `1,360,672 B` | `a23c52d2605d4cc8043495dda3f5e94b173a0f6c510d0481da6b314d5a0558a7` | 可选拆机 USB 转 TTL 从 `0x0` 烧录完整 Flash |
-| [`daikin_stock_ota.py`](https://github.com/elvin-li/esphome-daikin-bry88ab151k/releases/download/v3.3.0/daikin_stock_ota.py)（仓库同款 [`tools/daikin_stock_ota.py`](tools/daikin_stock_ota.py)） | `8,803 B` | `e148982e4f8f310fcd885ae2bfd625661bc9b8a0b447e45525871f73536a983b` | 原厂无线版本探测与发送工具（Python 3 标准库） |
-| [`SHA256SUMS.txt`](https://github.com/elvin-li/esphome-daikin-bry88ab151k/releases/download/v3.3.0/SHA256SUMS.txt) | `290 B` | — | 全部产物 SHA-256 校验清单 |
+| [`daikin-bry88ab151k-v3.3.1.ota.bin`](https://github.com/elvin-li/esphome-daikin-bry88ab151k/releases/download/v3.3.1/daikin-bry88ab151k-v3.3.1.ota.bin) | `1,295,184 B` | `d897ece8880d6af4121f536f63751395cdd1db7f3f4d8b4767fe43e7d0420d6e` | **免拆机原厂无线首刷（TCP `8555`）**与后续无线 OTA |
+| [`daikin-bry88ab151k-v3.3.1.factory.bin`](https://github.com/elvin-li/esphome-daikin-bry88ab151k/releases/download/v3.3.1/daikin-bry88ab151k-v3.3.1.factory.bin) | `1,360,720 B` | `8edda20a3b28c3993c4806e6741fa5e6b6b8d1d2b0b4d96c4260c1658d2876d6` | 可选拆机 USB 转 TTL 从 `0x0` 烧录完整 Flash |
+| [`daikin_stock_ota.py`](https://github.com/elvin-li/esphome-daikin-bry88ab151k/releases/download/v3.3.1/daikin_stock_ota.py)（仓库同款 [`tools/daikin_stock_ota.py`](tools/daikin_stock_ota.py)） | `8,803 B` | `e148982e4f8f310fcd885ae2bfd625661bc9b8a0b447e45525871f73536a983b` | 原厂无线版本探测与发送工具（Python 3 标准库） |
+| [`SHA256SUMS.txt`](https://github.com/elvin-li/esphome-daikin-bry88ab151k/releases/download/v3.3.1/SHA256SUMS.txt) | `290 B` | — | 全部产物 SHA-256 校验清单 |
 
 ---
 
@@ -58,11 +56,11 @@
 > ⚠️ **注意事项**
 > 1. 机身自带那根 USB-A 线**仅含 5V 供电线、无数据线**，直接插电脑不会出现串口，这是正常现象，无线刷机只需让它保持稳定供电即可。
 > 2. 进入原厂 OTA 模式会擦除原厂备用分区槽；刷机期间（约 30 秒）**切勿断电**。
-> 3. 请仅下载本仓库 Releases 中的 **`daikin-bry88ab151k-v3.3.0.ota.bin`**（≤ 1.5 MiB 原生应用镜像）进行原厂无线首刷，**切勿使用 `.factory.bin`**。
+> 3. 请仅下载本仓库 Releases 中的 **`daikin-bry88ab151k-v3.3.1.ota.bin`**（≤ 1.5 MiB 原生应用镜像）进行原厂无线首刷，**切勿使用 `.factory.bin`**。
 
 ### 第 1 步：准备工具与固件
 从本仓库 [Releases](https://github.com/elvin-li/esphome-daikin-bry88ab151k/releases) 下载以下 3 个文件放在同一目录：
-- `daikin-bry88ab151k-v3.3.0.ota.bin`
+- `daikin-bry88ab151k-v3.3.1.ota.bin`
 - `daikin_stock_ota.py`
 - `SHA256SUMS.txt`
 
@@ -71,7 +69,7 @@
 ```bash
 # macOS / Linux（Windows PowerShell 可用 Get-FileHash 替换或先查看 SHA256SUMS.txt）
 cat SHA256SUMS.txt
-python3 daikin_stock_ota.py daikin-bry88ab151k-v3.3.0.ota.bin --sha256 <SHA256SUMS中的64位校验和> --check-only
+python3 daikin_stock_ota.py daikin-bry88ab151k-v3.3.1.ota.bin --sha256 <SHA256SUMS中的64位校验和> --check-only
 ```
 
 看到 `Image: ... bytes; SHA256 ...` 即校验通过。
@@ -113,7 +111,7 @@ python3 daikin_stock_ota.py --host 192.168.4.1 --probe-versions SV.02.00.01.15 S
 把 `--version` 换成第 4 步测出的首个接受标签：
 
 ```bash
-python3 daikin_stock_ota.py daikin-bry88ab151k-v3.3.0.ota.bin \
+python3 daikin_stock_ota.py daikin-bry88ab151k-v3.3.1.ota.bin \
   --host 192.168.4.1 \
   --sha256 <SHA256SUMS中的64位校验和> \
   --version SV.02.00.01.21
@@ -150,14 +148,14 @@ python3 daikin_stock_ota.py daikin-bry88ab151k-v3.3.0.ota.bin \
 
 ## 二、可选：有线串口刷写（拆机 `factory.bin`）
 
-如果手头有 **USB 转 TTL 模块（3.3V 电平）** 并愿意拆开外壳，可直接刷入完整引导区镜像 `daikin-bry88ab151k-v3.3.0.factory.bin`：
+如果手头有 **USB 转 TTL 模块（3.3V 电平）** 并愿意拆开外壳，可直接刷入完整引导区镜像 `daikin-bry88ab151k-v3.3.1.factory.bin`：
 1. 断开电源，将 PCB 上 **`GPIO0` 焊盘与 `GND` 短接并保持**；
 2. 接好 TTL 模块 `TXD ↔ RXD`、`RXD ↔ TXD`、`GND ↔ GND`；
 3. 通电上电（注意：此时前面板 LED 不会亮，表示已正确进入 ESP32 ROM Download 模式）；
 4. 用 `esptool` 刷入（强烈建议先 `read_flash 0 0x400000 backup_4mb.bin` 备份原厂全片 Flash）：
 
 ```bash
-esptool --chip esp32 --baud 460800 write_flash -z 0x0 daikin-bry88ab151k-v3.3.0.factory.bin
+esptool --chip esp32 --baud 460800 write_flash -z 0x0 daikin-bry88ab151k-v3.3.1.factory.bin
 ```
 
 ---
