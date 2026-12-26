@@ -176,21 +176,35 @@ def version_range(first, last):
 
 
 def probe(sock, version, quiet=False):
-    """Only send the two handshake headers. An explicit No + EOF is rejection."""
+    """Only send the two handshake headers. Explicit 'No' (+ EOF or brief idle) is rejection."""
     exchange(sock, b'Kit2 Version Up', b'Okey', quiet=quiet)
     sock.sendall(version.encode('ascii'))
     reply = bytearray()
-    while len(reply) < 4:
-        part = sock.recv(4 - len(reply))
-        if not part:
-            if reply == b'No':
-                return False, bytes(reply), 'EOF'
-            raise RuntimeError(f'Incomplete version reply: {bytes(reply)!r} / EOF')
-        reply.extend(part)
-        if reply == b'ToDo':
-            return True, bytes(reply), 'complete'
-        if not any(value.startswith(reply) for value in (b'No', b'ToDo')):
-            raise RuntimeError(f'Unexpected version reply: {bytes(reply)!r}')
+    prev_timeout = sock.gettimeout()
+    shortened_timeout = False
+    try:
+        while len(reply) < 4:
+            if reply == b'No' and not shortened_timeout:
+                sock.settimeout(0.5)
+                shortened_timeout = True
+            try:
+                part = sock.recv(4 - len(reply))
+            except (TimeoutError, socket.timeout):
+                if reply == b'No':
+                    return False, bytes(reply), 'timeout'
+                raise
+            if not part:
+                if reply == b'No':
+                    return False, bytes(reply), 'EOF'
+                raise RuntimeError(f'Incomplete version reply: {bytes(reply)!r} / EOF')
+            reply.extend(part)
+            if reply == b'ToDo':
+                return True, bytes(reply), 'complete'
+            if not any(value.startswith(reply) for value in (b'No', b'ToDo')):
+                raise RuntimeError(f'Unexpected version reply: {bytes(reply)!r}')
+    finally:
+        if shortened_timeout:
+            sock.settimeout(prev_timeout)
     raise RuntimeError(f'Unexpected version reply: {bytes(reply)!r}')
 
 
@@ -279,12 +293,13 @@ def main():
         return
     print(f'Target: {args.host}:8555. Keep power connected throughout.', flush=True)
     try:
-        with socket.create_connection((args.host, 8555), timeout=10) as sock:
-            sock.settimeout(20)
-            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-            upload(sock, image, args.version, quiet=args.quiet)
+        sock = socket.create_connection((args.host, 8555), timeout=10)
     except OSError as error:
         raise RuntimeError(_format_network_error(error, args.host, 'connect')) from error
+    with sock:
+        sock.settimeout(20)
+        sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        upload(sock, image, args.version, quiet=args.quiet)
 
 
 if __name__ == '__main__':

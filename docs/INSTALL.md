@@ -1,6 +1,6 @@
 # 大金 BRY88AB151K 全程免拆机无线刷机与有线救砖手册 / Installation Guide
 
-本文档提供从开箱插电到无线首刷 ESPHome `v3.6.0`（ESPHome `2026.12.2` / ESP-IDF `6.1.1`）、首次配网固化 Wi-Fi 以及可选拆机串口烧录的保姆级教程。校准、蓝牙代理与米家 App 同步教程见 [实战教程](TUTORIAL.md)，常见报错排查见 [常见问题](FAQ.md)。
+本文档提供从开箱插电到无线首刷 ESPHome `v3.7.0`（ESPHome `2026.12.2` / ESP-IDF `6.1.1`）、首次配网固化 Wi-Fi 以及可选拆机串口烧录的保姆级教程。校准、蓝牙代理与米家 App 同步教程见 [实战教程](TUTORIAL.md)，常见报错排查见 [常见问题](FAQ.md)。
 
 ---
 
@@ -8,7 +8,7 @@
 
 > ⚠️ **刷机前必读 3 件事**
 > 1. **自带 USB 线没有数据线是正常的**：机身自带那根 USB-A 电源线**仅接了 5V/GND 供电**，直接插电脑不会出现任何串口，无需购买刷机线，保持插在 5V 手机充电头或电脑 USB 口供电即可。
-> 2. **切勿在无线刷机时传入 `.factory.bin`**：原厂 TCP `8555` 无线刷机只接受 ≤ 1.5 MiB 的应用镜像 **`daikin-bry88ab151k-v3.6.0.ota.bin`**；`.factory.bin` 仅供拆机 USB-TTL 从 `0x0` 烧录全片使用。
+> 2. **切勿在无线刷机时传入 `.factory.bin`**：原厂 TCP `8555` 无线刷机只接受 ≤ 1.5 MiB 的应用镜像 **`daikin-bry88ab151k-v3.7.0.ota.bin`**；`.factory.bin` 仅供拆机 USB-TTL 从 `0x0` 烧录全片使用。
 > 3. **刷机期间切勿断电**：进入原厂 OTA 会擦除备用分区槽，整个发送过程约 30 秒，请确保电源稳定。
 
 你需要准备：
@@ -22,22 +22,22 @@
 
 ### 第 1 步：下载固件并校验 SHA-256 完整性
 
-前往本仓库 **[GitHub Releases](https://github.com/elvin-li/esphome-daikin-bry88ab151k)** 下载最新版（`v3.6.0`）的以下 3 个文件放在同一文件夹中：
-- `daikin-bry88ab151k-v3.6.0.ota.bin`（`1,255,280 B`）
+前往本仓库 **[GitHub Releases](https://github.com/elvin-li/esphome-daikin-bry88ab151k)** 下载最新版（`v3.7.0`）的以下 3 个文件放在同一文件夹中：
+- `daikin-bry88ab151k-v3.7.0.ota.bin`（`1,260,064 B`）
 - `daikin_stock_ota.py`（仓库同款 [`tools/daikin_stock_ota.py`](../tools/daikin_stock_ota.py)）
 - `SHA256SUMS.txt`（仓库同款 [`SHA256SUMS.txt`](../SHA256SUMS.txt)）
 
 在终端先核对 SHA-256 与镜像结构（不会连网也不刷写）：
 
 ```bash
-# macOS / Linux（Windows PowerShell 可先运行 Get-FileHash daikin-bry88ab151k-v3.6.0.ota.bin 核对）
+# macOS / Linux（Windows PowerShell 可先运行 Get-FileHash daikin-bry88ab151k-v3.7.0.ota.bin 核对）
 cat SHA256SUMS.txt
-python3 daikin_stock_ota.py daikin-bry88ab151k-v3.6.0.ota.bin \
-  --sha256 c4be1155c61e3360c1e718f399e97856ddefcdb67c96d5dd02070396dff45d3c \
+python3 daikin_stock_ota.py daikin-bry88ab151k-v3.7.0.ota.bin \
+  --sha256 0951b6de5ff20ea05b14865981ad6ee0d6837ad717ac741424e21acac1f94aec \
   --check-only
 ```
 
-看到 `Image: 1255280 bytes; SHA256 c4be1155c61e3360c1e718f399e97856ddefcdb67c96d5dd02070396dff45d3c` 即说明固件完整无误。
+看到 `Image: 1260064 bytes; SHA256 0951b6de5ff20ea05b14865981ad6ee0d6837ad717ac741424e21acac1f94aec` 即说明固件完整无误。
 
 ---
 
@@ -65,7 +65,7 @@ python3 daikin_stock_ota.py daikin-bry88ab151k-v3.6.0.ota.bin \
 
 ### 第 4 步：探测原厂可接受的版本标签（只握手不刷写）
 
-大金原厂 Bootloader / OTA 只接受**严格高于当前出厂版本**的 `SV.xx.xx.xx.xx` 标签。先执行零写入探测命令：
+大金原厂 Bootloader / OTA 只接受**严格高于当前已记录版本**的 `SV.xx.xx.xx.xx` 标签。先执行零写入探测命令：
 
 ```bash
 python3 daikin_stock_ota.py --host 192.168.4.1 --probe-versions SV.02.00.01.15 SV.02.00.01.30
@@ -85,6 +85,8 @@ python3 daikin_stock_ota.py --host 192.168.4.1 --probe-versions SV.02.00.01.15 S
 
 记下输出的 **`首个接受标签`**（常见为 `.16` 或 `.21`，不同批次出厂固件版本不同；如果到 `.30` 仍全部 `rejected`，可把上限放宽到 `SV.02.00.01.99` 或试探 `SV.02.00.02.01`）。
 
+> 💡 **中途断流重试提示（`SV.02.00.01.16` → `SV.02.00.01.17`）**：如果上一次原厂无线刷写在中途因电脑 Wi-Fi 断联而中断、设备仍在原厂 `daikin!` 固件下，原厂 OTA 可能已将上次传入的标签（例如 `SV.02.00.01.16`）记录为已尝试版本，再次传同一标签会返回 `b'No'`。此时重新执行第 4 步 `--probe-versions`，或直接将末位递增一位（如改传 `SV.02.00.01.17`）即可继续刷入。
+>
 > 若报 `[Errno 61] Connection refused`：说明 `8555` 端口未激活，回到第 2 步严格按 **3 次 × 3 秒长按** 重新触发并重连 `daikin!` 热点。
 
 ---
@@ -94,13 +96,13 @@ python3 daikin_stock_ota.py --host 192.168.4.1 --probe-versions SV.02.00.01.15 S
 把命令里的 `--version` 换成第 4 步实际测出的首个接受标签：
 
 ```bash
-python3 daikin_stock_ota.py daikin-bry88ab151k-v3.6.0.ota.bin \
+python3 daikin_stock_ota.py daikin-bry88ab151k-v3.7.0.ota.bin \
   --host 192.168.4.1 \
-  --sha256 c4be1155c61e3360c1e718f399e97856ddefcdb67c96d5dd02070396dff45d3c \
+  --sha256 0951b6de5ff20ea05b14865981ad6ee0d6837ad717ac741424e21acac1f94aec \
   --version SV.02.00.01.21
 ```
 
-等待进度走到 `ACK 1255280/1255280 (100%)` 并输出 **`Final response: b'OK'`** 后，设备会自动重启切换到全新 ESPHome 固件（`daikin!` 原厂热点消失）。
+等待进度走到 `ACK 1260064/1260064 (100%)` 并输出 **`Final response: b'OK'`** 后，设备会自动重启切换到全新 ESPHome 固件（`daikin!` 原厂热点消失）。
 
 ---
 
@@ -132,14 +134,14 @@ python3 daikin_stock_ota.py daikin-bry88ab151k-v3.6.0.ota.bin \
 1. 断开电源，拆开外壳找到主板 PCB 上的 **`GPIO0`** 与 **`GND`** 焊盘并短接保持；
 2. 交叉连接 TTL 模块：`TXD ↔ RXD`、`RXD ↔ TXD`、`GND ↔ GND`（3.3V 电平，切勿接 5V TTL）；
 3. 接通电源（此时前面板 4 颗 LED 保持熄灭，说明成功进入 ESP32 ROM Download 模式）；
-4. 使用 `esptool` 备份原厂固件并烧录 `daikin-bry88ab151k-v3.6.0.factory.bin`（SHA-256：`a0a68ea0d6585e03229307cc7cd313fa2e72e702bbcd0660791acf7e3a9e767b`）：
+4. 使用 `esptool` 备份原厂固件并烧录 `daikin-bry88ab151k-v3.7.0.factory.bin`（SHA-256：`605719741d6a7da7ee8210f0e67da5f7df0e9e89596ae189f0062473c8343fa2`）：
 
 ```bash
 # 强烈建议先备份原厂 4MB 全片 Flash
 esptool --chip esp32 --baud 460800 read_flash 0 0x400000 daikin_stock_backup_4mb.bin
 
 # 刷入完整出厂镜像
-esptool --chip esp32 --baud 460800 write_flash -z 0x0 daikin-bry88ab151k-v3.6.0.factory.bin
+esptool --chip esp32 --baud 460800 write_flash -z 0x0 daikin-bry88ab151k-v3.7.0.factory.bin
 ```
 
 刷完后断开 `GPIO0-GND` 短接并重新上电，按第 6 步连接配网热点即可。
