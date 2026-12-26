@@ -1,4 +1,4 @@
-# 大金空气质量检测仪 BRY88AB151K — 【全程免拆机】无线直刷 ESPHome 固件 (`v3.7.0`)
+# 大金空气质量检测仪 BRY88AB151K — 【全程免拆机】无线直刷 ESPHome 固件 (`v3.7.1`)
 
 **不用撬外壳、不用焊引脚、不用 USB 转 TTL 刷机线、不接任何电脑串口——原装机身插电，一根取卡针触发隐藏 Wi-Fi 即可全程无线首刷！**  
 将大金（Daikin）家用空气质量检测仪 **`BRY88AB151K`** 直接无线升级为 **ESPHome `2026.12.2` / ESP-IDF `6.1.1`** 固件，约 30 秒变成全能本地环境监测、蓝牙 Mesh 网关与可选米家蓝牙同步节点。
@@ -16,7 +16,7 @@
 ## 目录
 
 - [关联项目与生态选型](#关联项目与生态选型)
-- [预编译固件直接下载（`v3.7.0`）](#预编译固件直接下载v370)
+- [预编译固件直接下载（`v3.7.1`）](#预编译固件直接下载v371)
 - [核心特性](#核心特性)
 - [一、免拆机原厂无线 OTA 刷机速览](#一免拆机原厂无线-ota-刷机速览)
 - [二、可选：有线串口刷写（拆机 `factory.bin`）](#二可选有线串口刷写拆机-factorybin)
@@ -37,19 +37,19 @@
 
 ---
 
-## 预编译固件直接下载（`v3.7.0`）
+## 预编译固件直接下载（`v3.7.1`）
 
-> 请在本仓库 GitHub **Releases（`v3.7.0`）** 页面下载对应预编译产物，并对照仓库根目录 [`SHA256SUMS.txt`](SHA256SUMS.txt) 校验完整性：
+> 请在本仓库 GitHub **Releases（`v3.7.1`）** 页面下载对应预编译产物，并对照仓库根目录 [`SHA256SUMS.txt`](SHA256SUMS.txt) 校验完整性：
 
-> ✨ **`v3.7.0`（ESPHome `2026.12.2` / ESP-IDF `6.1.1`）深度并发加固与驱动升级亮点**：
-> - **双核 Bluedroid `BTC_TASK` ↔ `loopTask` 无锁安全队列与抗回绕架构**：`daikin_miot` 与 `xiaomi_mesh_adv` 全面升级跨核 `portMUX` 自旋锁队列 + `App.wake_loop_threadsafe()` 即时唤醒，彻底消除 `BTC_TASK` 与主循环并发读写 GAP 状态机及跨任务写 NVS 隐患；新增 GAP 异常指数退避（`250 → 2000 ms`）且在广播重试期间复用已预留 `fcnt_`，杜绝射频异常风暴消耗 `16 KiB` NVS 寿命，同时全链路免疫 `49.7` 天 `millis()` 回绕。
-> - **全非阻塞 `CM1106` 串口状态机、`PM25Auto` 15 秒 I2C 退避与统一温补**：`CM1106` 改为异步非阻塞 `loop()` 逐字节滑窗接收，彻底消除 `15–900 ms` 串口轮询对蓝牙代理与 Wi-Fi 的协同阻塞；`PM25Auto` 新增 `15 s` I2C NACK 退避与 `3` 次关断重试上限；温湿度与风扇自适应热平衡共用单一 `g_eff_temp_offset` 真值，手动灯光与 SoftAP 退出恢复统一经过 Gamma `1.8` 调光曲线。
-> - **可选零降级米家 App 原生蓝牙接入 + Active 蓝牙代理 + `0x2A` Mesh 网关共存**：默认 `关闭`（零广播/零堆占用）；可按需切换为 **「树色空气检测仪」**（`shuse.airm.ss006`，同步温湿度 / CO₂ / AQI / TVOC / 可选甲醛 + 警示灯双向同步，兼容 `92–96 B` 加密 DID 对齐）或 **「温湿度计 3 Pro」**（`MJWSD07MMC`），`.ota.bin` 仅 **`1,260,064 B`**，严格兼容原厂 ESP-IDF v3.3 beta 引导区（`sram1_as_iram: false`）。
+> ✨ **`v3.7.1`（ESPHome `2026.12.2` / ESP-IDF `6.1.1`）分池真实碎片遥测、防碎片加固与长期运行稳定性升级**：
+> - **分物理池 `heap_caps_walk` 真实 8-bit 数据堆遥测与双层无感内存自愈守护**：修正 ESPHome 原生 `debug` 将 `~49.4 KB` 独立 32-bit IRAM 指令池混入分母造成的 `33%~41%` 伪碎片率，以及 ESP32 双核 ROM 保留岛（`rom_pro_data` / `rom_app_data`）跨物理 SRAM 池造成的 `~11.2%` 静态基线，逐 TLSF 物理池精确测量真实池内空洞率（无空洞时为 **`0.0%`**，原实体 ID 100% 无缝兼容）；新增 `heap_caps_register_failed_alloc_callback` 8-bit 分配失败计数与双层持续压力自愈守护（避开米家配对/直连与 Mesh `0x2A` 发射窗口，热重启秒恢复且 0 NVS 磨损）。
+> - **ESP-IDF `6.1.1` 防碎片协议栈硬化与静态 RAM 瘦身**：锁定 Bluedroid 静态控制块（`CONFIG_BT_BLE_DYNAMIC_ENV_MEMORY=n`）、对齐 `3` 路 ACL 与定时器/特征发现上限、关闭 lwIP IPv4 分片重组 `pbuf` 链与 Wi-Fi OWE 椭圆曲线突发堆峰值，`daikin_miot` 状态发布改为零堆分配静态字面量并精简静态 `.bss`（总 `.bss` 降至 **`54,400 B`**），`ondemand_mdns` 升级 `180s` 离线窗口 + `15s` 重连防抖以消除 HA 常规重启期间的 mDNS 堆抖动。
+> - **双核线程安全 BLE 队列、全非阻塞驱动与可选零降级米家同步**：`daikin_miot` 与 `xiaomi_mesh_adv` 采用跨核 `portMUX` 队列 + `App.wake_loop_threadsafe()` + GAP 指数退避（零 `16 KiB` NVS 额外磨损）；`CM1106` 全非阻塞异步滑窗接收、`PM25Auto` 15s I2C NACK 退避与单一 `g_eff_temp_offset` 热平衡曲线；默认 `关闭`，可按需切换 **「树色空气检测仪」** 或 **「温湿度计 3 Pro」**，`.ota.bin` **`1,274,304 B`**，严格兼容原厂 ESP-IDF v3.3 beta 引导区（`sram1_as_iram: false`）。
 
 | 文件 | 大小 | SHA-256 | 用途 |
 | --- | --- | --- | --- |
-| `daikin-bry88ab151k-v3.7.0.ota.bin` | `1,260,064 B` | `0951b6de5ff20ea05b14865981ad6ee0d6837ad717ac741424e21acac1f94aec` | **免拆机原厂无线首刷（TCP `8555`）**与后续无线 OTA |
-| `daikin-bry88ab151k-v3.7.0.factory.bin` | `1,325,600 B` | `605719741d6a7da7ee8210f0e67da5f7df0e9e89596ae189f0062473c8343fa2` | 可选拆机 USB 转 TTL 从 `0x0` 烧录完整 Flash |
+| `daikin-bry88ab151k-v3.7.1.ota.bin` | `1,274,304 B` | `4bf1cf1893802338bcda2376f24624bf7547cbc847be49724202bd9ac3300133` | **免拆机原厂无线首刷（TCP `8555`）**与后续无线 OTA |
+| `daikin-bry88ab151k-v3.7.1.factory.bin` | `1,339,840 B` | `4b5f1014734656742f5799dd181d8e2040fd127381921020679591cb78d5ee52` | 可选拆机 USB 转 TTL 从 `0x0` 烧录完整 Flash |
 | [`tools/daikin_stock_ota.py`](tools/daikin_stock_ota.py) | `13,049 B` | `a92b59d7d16f6290ece857cd2acd0e9ad6ab9f1167eee435f493f0640c3ecca7` | 原厂无线版本探测与发送工具（Python 3 标准库，支持不关连接 `No` 0.5s 快返） |
 | [`SHA256SUMS.txt`](SHA256SUMS.txt) | `290 B` | — | 全部产物 SHA-256 校验清单 |
 
@@ -65,7 +65,7 @@
    - **可选甲醛扩展（`ZE08-CH2O` / `BRY88HA111`）**：未接模块时开机自动隐藏并停用轮询，零后台开销。
 3. **前面板 4 颗 LED 硬件 PWM + 背面针孔多手势控制**：`1000 Hz` LEDC 调光（全模式统一 Gamma 1.8，零 Flash 磨损），支持自动告警 / 夜间微光（6% 不闪烁） / 全灭免打扰 / 手动控制 4 种模式；背面针孔 **短按**切灯光模式+即时采 PM，**三击**开启 3 分钟米家配对/手机直连窗口，**长按 10s+** 恢复出厂清配网。
 4. **Active 蓝牙代理 + 小米 BLE Mesh `0x2A` 发射 + 可选米家蓝牙同步**：内置 [esphome-xiaomi-mesh](https://github.com/elvin-li/esphome-xiaomi-mesh)（`xiaomi_mesh_adv` P0 跨核广播仲裁）与 `daikin_miot`（Standard Auth P-256 ECDH + MiBeacon v5 + Spec v2 GATT `0xFE95`），兼任 **[UniHome](https://github.com/elvin-li/unihome)** / HA 分布式蓝牙网关的同时可按需同步数据至米家 App。
-5. **16 KiB NVS 耐久防护、按需 mDNS 与低碎片堆优化**：5 分钟落盘节流、8192 帧计数器块预留 + 广播重试零额外损耗、`ondemand_mdns` 60s 发现窗口、`RTC SLOW` 安全模式计数，真实 8-bit 数据堆碎片率长期稳定在低位。
+5. **16 KiB NVS 耐久防护、按需 mDNS 与低碎片堆优化**：5 分钟落盘节流、8192 帧计数器块预留 + 广播重试零额外损耗、`ondemand_mdns` 180s 防抖发现窗口 + 双层堆内存无感自愈守护、`RTC SLOW` 安全模式计数，真实 8-bit 数据堆碎片率长期稳定在低位。
 
 ---
 
@@ -73,10 +73,10 @@
 
 > ⚠️ **注意**：① 机身自带 USB 线**仅供电无数据**；② 刷机约 30 秒期间**切勿断电**；③ 无线首刷**只能使用 `.ota.bin`**，切勿传入 `.factory.bin`。完整排错步骤请看 **[保姆级安装手册 docs/INSTALL.md](docs/INSTALL.md)**。
 
-1. **下载与校验**：从本仓库 Releases（`v3.7.0`）下载 `daikin-bry88ab151k-v3.7.0.ota.bin`、`daikin_stock_ota.py` 与 `SHA256SUMS.txt`：
+1. **下载与校验**：从本仓库 Releases（`v3.7.1`）下载 `daikin-bry88ab151k-v3.7.1.ota.bin`、`daikin_stock_ota.py` 与 `SHA256SUMS.txt`：
    ```bash
-   python3 daikin_stock_ota.py daikin-bry88ab151k-v3.7.0.ota.bin \
-     --sha256 0951b6de5ff20ea05b14865981ad6ee0d6837ad717ac741424e21acac1f94aec --check-only
+   python3 daikin_stock_ota.py daikin-bry88ab151k-v3.7.1.ota.bin \
+     --sha256 4bf1cf1893802338bcda2376f24624bf7547cbc847be49724202bd9ac3300133 --check-only
    ```
 2. **唤醒原厂 OTA 热点与 `8555` 端口**：插电启动约 5 秒后，用取卡针按**背面 RESET 孔 3 次、每次按住 2～5 秒、松开间隔 < 2 秒**（快按 3 下无法打开 `8555` 端口）。
 3. **连接原厂热点**：连接电脑 Wi-Fi **`daikin!xxxxxxxx`**（默认密码 `12345678`，设备网关 `192.168.4.1`）。
@@ -87,9 +87,9 @@
    记下终端输出的 **`首个接受标签`**（常见如 `SV.02.00.01.16` 或 `SV.02.00.01.21`；若此前某次原厂无线刷写在中途断流中断，设备仍在原厂固件时重刷需改用下一递增标签如 `SV.02.00.01.16` → `SV.02.00.01.17`，重新跑一次 `--probe-versions` 即可自动定位）。
 5. **推送刷入固件**（把 `--version` 换成第 4 步测出的标签）：
    ```bash
-   python3 daikin_stock_ota.py daikin-bry88ab151k-v3.7.0.ota.bin \
+   python3 daikin_stock_ota.py daikin-bry88ab151k-v3.7.1.ota.bin \
      --host 192.168.4.1 \
-     --sha256 0951b6de5ff20ea05b14865981ad6ee0d6837ad717ac741424e21acac1f94aec \
+     --sha256 4bf1cf1893802338bcda2376f24624bf7547cbc847be49724202bd9ac3300133 \
      --version SV.02.00.01.21
    ```
    打印 `Final response: b'OK'` 后设备自动重启切换。
@@ -106,7 +106,7 @@
 
 ```bash
 esptool --chip esp32 --baud 460800 read_flash 0 0x400000 daikin_stock_backup_4mb.bin
-esptool --chip esp32 --baud 460800 write_flash -z 0x0 daikin-bry88ab151k-v3.7.0.factory.bin
+esptool --chip esp32 --baud 460800 write_flash -z 0x0 daikin-bry88ab151k-v3.7.1.factory.bin
 ```
 
 ---
@@ -168,8 +168,8 @@ esptool --chip esp32 --baud 460800 write_flash -z 0x0 daikin-bry88ab151k-v3.7.0.
 
 ## English Summary
 
-**Wirelessly flash the Daikin `BRY88AB151K` indoor air quality monitor to ESPHome `2026.12.2` / ESP-IDF `6.1.1` (`v3.7.0`) with zero soldering or disassembly!**
+**Wirelessly flash the Daikin `BRY88AB151K` indoor air quality monitor to ESPHome `2026.12.2` / ESP-IDF `6.1.1` (`v3.7.1`) with zero soldering or disassembly!**
 
-- **Zero-Disassembly Stock Wi-Fi Flashing**: Trigger the hidden stock `daikin!xxxxxxxx` AP & TCP `:8555` service via the rear pinhole (`3 × 3s` holds), probe the accepted `SV.xx` label with `tools/daikin_stock_ota.py` (Python stdlib only), and upload `daikin-bry88ab151k-v3.7.0.ota.bin` (`1,260,064 B`). On first boot, connect to `daikin-bry88ab151k-<MAC6>` (`http://192.168.4.1/`) to persist your 2.4 GHz Wi-Fi into NVS Flash.
-- **Dual-Core Thread-Safe BLE Concurrency, Non-Blocking Drivers & Optional Mijia BLE Sync (`v3.7.0`)**: Built on ESPHome `2026.12.2` / ESP-IDF `6.1.1` with dual-core `portMUX`-guarded Bluedroid GAP/GATTS queues + `App.wake_loop_threadsafe()`, GAP exponential retry backoff (`250 -> 2000 ms`) without `fcnt` or 16 KiB NVS burn, non-blocking async `CM1106` UART state machine, 15s `PM25Auto` I2C NACK cooldown, zero-slot `ble_device_base` AES-CCM, and 60s `ondemand_mdns`. Coexists seamlessly with **Active Bluetooth Proxy (2 dedicated client slots) + `xiaomi_mesh_adv` (P0 `0x2A` `send_mesh_pdu` GAP arbiter)** for [UniHome](https://github.com/elvin-li/unihome) & [esphome-xiaomi-mesh](https://github.com/elvin-li/esphome-xiaomi-mesh).
-- **Guides**: [Installation](docs/INSTALL.md) · [Tutorials](docs/TUTORIAL.md) · [FAQ](docs/FAQ.md). Pre-built zero-credential binaries only (`v3.7.0`); free for personal non-commercial use.
+- **Zero-Disassembly Stock Wi-Fi Flashing**: Trigger the hidden stock `daikin!xxxxxxxx` AP & TCP `:8555` service via the rear pinhole (`3 × 3s` holds), probe the accepted `SV.xx` label with `tools/daikin_stock_ota.py` (Python stdlib only), and upload `daikin-bry88ab151k-v3.7.1.ota.bin` (`1,274,304 B`). On first boot, connect to `daikin-bry88ab151k-<MAC6>` (`http://192.168.4.1/`) to persist your 2.4 GHz Wi-Fi into NVS Flash.
+- **Dual-Core Thread-Safe BLE Concurrency, Non-Blocking Drivers & Optional Mijia BLE Sync (`v3.7.1`)**: Built on ESPHome `2026.12.2` / ESP-IDF `6.1.1` with dual-core `portMUX`-guarded Bluedroid GAP/GATTS queues + `App.wake_loop_threadsafe()`, GAP exponential retry backoff (`250 -> 2000 ms`) without `fcnt` or 16 KiB NVS burn, non-blocking async `CM1106` UART state machine, 15s `PM25Auto` I2C NACK cooldown, zero-slot `ble_device_base` AES-CCM, and 180s `ondemand_mdns`. Coexists seamlessly with **Active Bluetooth Proxy (2 dedicated client slots) + `xiaomi_mesh_adv` (P0 `0x2A` `send_mesh_pdu` GAP arbiter)** for [UniHome](https://github.com/elvin-li/unihome) & [esphome-xiaomi-mesh](https://github.com/elvin-li/esphome-xiaomi-mesh).
+- **Guides**: [Installation](docs/INSTALL.md) · [Tutorials](docs/TUTORIAL.md) · [FAQ](docs/FAQ.md). Pre-built zero-credential binaries only (`v3.7.1`); free for personal non-commercial use.

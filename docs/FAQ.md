@@ -21,10 +21,10 @@
   python3 daikin_stock_ota.py --host 192.168.4.1 --probe-versions SV.02.00.01.15 SV.02.00.01.99
   ```
   如果到 `.99` 仍全部 `rejected`，可以试探 `SV.02.00.02.01 SV.02.00.02.20`。
-- **中途断流后的标签递增规则**：如果前一次发送 `SV.02.00.01.16` 时因电脑 Wi-Fi 切换中断、设备仍停在原厂固件，原厂 OTA 可能已登记 `.16`，重试时需改用下一递增标签（如 `SV.02.00.01.17`），重新跑一次 `--probe-versions` 会自动识别出新的首个接受标签（`v3.7.0` 配套 `daikin_stock_ota.py` 已针对不主动断开 TCP 的 `b'No'` 响应加入 `0.5s` 快速返回保护，不会卡顿等待超时）。
+- **中途断流后的标签递增规则**：如果前一次发送 `SV.02.00.01.16` 时因电脑 Wi-Fi 切换中断、设备仍停在原厂固件，原厂 OTA 可能已登记 `.16`，重试时需改用下一递增标签（如 `SV.02.00.01.17`），重新跑一次 `--probe-versions` 会自动识别出新的首个接受标签（`v3.7.1` 配套 `daikin_stock_ota.py` 已针对不主动断开 TCP 的 `b'No'` 响应加入 `0.5s` 快速返回保护，不会卡顿等待超时）。
 
 ### 4. 刷机时不小心把 `.factory.bin` 传给 `daikin_stock_ota.py` 会怎样？
-绝对不要这样做！`.factory.bin` 包含了 Bootloader 与分区表偏移且超过无线槽大小，无线首刷必须且只能使用 **`daikin-bry88ab151k-v3.7.0.ota.bin`**。只有拆机用 USB-TTL 烧录 `0x0` 才用 `.factory.bin`。
+绝对不要这样做！`.factory.bin` 包含了 Bootloader 与分区表偏移且超过无线槽大小，无线首刷必须且只能使用 **`daikin-bry88ab151k-v3.7.1.ota.bin`**。只有拆机用 USB-TTL 烧录 `0x0` 才用 `.factory.bin`。
 
 ### 5. 刷完重启提示 `Final response: b'OK'` 了，但手机搜不到 `daikin-bry88ab151k-*` 热点或打不开配网网页怎么办？
 1. 重启后耐心等待 10～15 秒；
