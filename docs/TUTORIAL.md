@@ -29,10 +29,10 @@
 
 ---
 
-## 2. 变身全屋小米 BLE Mesh 网关（Active 蓝牙代理 + `0x2A ADV-TX`）
+## 2. 变身全屋小米 BLE Mesh 网关（Active 蓝牙代理 + 边缘去噪 + `0x2A ADV-TX`）
 
 大金检测仪内置 **ESP32-WROOM** 与常电 USB 电源，刷入本固件后本身就是一台满血增强型 ESPHome 蓝牙代理：
-- 原生开启 **Active Bluetooth Proxy（独占 2 个主动连接槽）**：可为 Home Assistant BTHome、Xiaomi BLE、SwitchBot 等全部蓝牙集成提供被动扫描与 GATT 连接代理；
+- 原生开启 **Active Bluetooth Proxy（独占 2 个主动连接槽）** 与 **`BLE Filter 蓝牙杂波过滤`（默认开启）**：在边缘零堆分配过滤非 iBeacon 的 Apple Continuity、Microsoft Swift Pair 与 Samsung 邻近广播杂波，同时 100% 放行 BTHome、Xiaomi BLE、SwitchBot、BLE Mesh 与 iBeacon 等全部智能家居蓝牙协议（如需临时抓包手机原始广播，可在配置页关闭该开关）；
 - 原生内置 **[esphome-xiaomi-mesh](https://github.com/elvin-li/esphome-xiaomi-mesh)** 的 `xiaomi_mesh_adv` 组件，暴露 **`send_mesh_pdu(pdu_hex)`** 原生 API 服务：
   - **搭配 [UniHome](https://github.com/elvin-li/unihome)**：UniHome 会自动识别每台大金检测仪上的 `send_mesh_pdu` 服务并纳入全屋 ESPHome 蓝牙代理池，免小米网关直接毫秒级控制全屋小米 BLE Mesh 灯具、开关、浴霸与插座；
   - **单独搭配 [esphome-xiaomi-mesh](https://github.com/elvin-li/esphome-xiaomi-mesh)**：未安装 UniHome 时，安装该独立集成同样会自动把检测仪识别为 `ADV-TX (0x2A)` 广播发射节点。
@@ -41,7 +41,7 @@
 
 ## 3. 可选：同步接入米家 App（树色空气检测仪 / 温湿度计 3 Pro）
 
-`v3.7.1` 内置经过双核并发加固的零降级米家蓝牙协议栈（`daikin_miot`），在**丝毫不影响 ESPHome 蓝牙代理与 `0x2A` Mesh 网关**的前提下，支持把大金的实时传感器数据同步进米家 App，用于触发米家云端/中枢智能场景与查看历史曲线。
+`v3.7.2` 内置经过双核并发加固的零降级米家蓝牙协议栈（`daikin_miot`），在**丝毫不影响 ESPHome 蓝牙代理与 `0x2A` Mesh 网关**的前提下，支持把大金的实时传感器数据同步进米家 App，用于触发米家云端/中枢智能场景与查看历史曲线。
 
 ### 3.1 三种运行模式（`Mijia Mode 米家蓝牙同步`）
 - **`关闭`（默认）**：完全不发送米家广播、不初始化加密上下文，与纯 ESPHome 固件一致；
