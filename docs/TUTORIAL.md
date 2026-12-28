@@ -16,7 +16,7 @@
 
 ## 1. 接入 Home Assistant 与 UniHome（四色空气光谱面板）
 
-设备固化 Wi-Fi 上线后的前 **60 秒**内，会通过 `ondemand_mdns` 自动广播名为 **`daikin-bry88ab151k-<MAC末6位>`**（节点型号 `DAIKIN.BRY88AB151K`，60 秒后自动休眠节省内存，也可随时通过设备局域网 IP 直连）：
+设备固化 Wi-Fi 上线后的前 **180 秒**内，会通过 `ondemand_mdns` 自动广播名为 **`daikin-bry88ab151k-<MAC末6位>`**（节点型号 `DAIKIN.BRY88AB151K`，180 秒后自动休眠节省内存，也可随时通过设备局域网 IP 直连）：
 
 ### 方式一：搭配 [UniHome](https://github.com/elvin-li/unihome)（强烈推荐）
 1. 进入 **UniHome 面板 → 多生态 → ESPHome**（若 HA 添加了官方发现也会同步识别）。
@@ -24,7 +24,7 @@
    - 包含 4 区间健康光谱条（CO₂ / PM2.5 / TVOC / AQI）、多单位 TVOC 换算（`ppb` / `µg/m³` / `mg/m³`）、CO₂ 180s 预热倒计时徽章，以及前面板 4 颗 LED / PM 采样开关与米家同步模式快捷控制。
 
 ### 方式二：接入 Home Assistant 原生 ESPHome 集成
-1. 打开 Home Assistant **设置 → 设备与服务**，在开机 60 秒发现窗口内点击「已发现」卡片配置 **`daikin-bry88ab151k-xxxxxx`**（若已过 60 秒窗口，点击「添加集成 → ESPHome」填入路由器分配的设备 IP 即可）。
+1. 打开 Home Assistant **设置 → 设备与服务**，在开机 180 秒发现窗口内点击「已发现」卡片配置 **`daikin-bry88ab151k-xxxxxx`**（若已过 180 秒窗口，点击「添加集成 → ESPHome」填入路由器分配的设备 IP 即可）。
 2. 提交后即可看到全部空气传感器、4 颗独立调光灯（`light`）、配置实体（`select` / `number` / `switch` / `button`）及 `Active Bluetooth Proxy`。
 
 ---
@@ -33,7 +33,7 @@
 
 大金检测仪内置 **ESP32-WROOM** 与常电 USB 电源，刷入本固件后本身就是一台满血增强型 ESPHome 蓝牙代理：
 - 原生开启 **Active Bluetooth Proxy（独占 2 个主动连接槽）** 与 **`BLE Filter 蓝牙杂波过滤`（默认开启）**：在边缘零堆分配过滤非 iBeacon 的 Apple Continuity、Microsoft Swift Pair 与 Samsung 邻近广播杂波，同时 100% 放行 BTHome、Xiaomi BLE、SwitchBot、BLE Mesh 与 iBeacon 等全部智能家居蓝牙协议（如需临时抓包手机原始广播，可在配置页关闭该开关）；
-- 原生内置 **[esphome-xiaomi-mesh](https://github.com/elvin-li/esphome-xiaomi-mesh)** 的 `xiaomi_mesh_adv` 组件，暴露 **`send_mesh_pdu(pdu_hex)`** 原生 API 服务：
+- 原生内置 **[esphome-xiaomi-mesh](https://github.com/elvin-li/esphome-xiaomi-mesh)** 的 `xiaomi_mesh_adv` 组件，暴露 **`send_mesh_pdu(pdu_hex)`** 与 **`send_raw_hex(hex_data)`** 原生 API 服务：
   - **搭配 [UniHome](https://github.com/elvin-li/unihome)**：UniHome 会自动识别每台大金检测仪上的 `send_mesh_pdu` 服务并纳入全屋 ESPHome 蓝牙代理池，免小米网关直接毫秒级控制全屋小米 BLE Mesh 灯具、开关、浴霸与插座；
   - **单独搭配 [esphome-xiaomi-mesh](https://github.com/elvin-li/esphome-xiaomi-mesh)**：未安装 UniHome 时，安装该独立集成同样会自动把检测仪识别为 `ADV-TX (0x2A)` 广播发射节点。
 
@@ -41,7 +41,7 @@
 
 ## 3. 可选：同步接入米家 App（树色空气检测仪 / 温湿度计 3 Pro）
 
-`v3.7.2` 内置经过双核并发加固的零降级米家蓝牙协议栈（`daikin_miot`），在**丝毫不影响 ESPHome 蓝牙代理与 `0x2A` Mesh 网关**的前提下，支持把大金的实时传感器数据同步进米家 App，用于触发米家云端/中枢智能场景与查看历史曲线。
+`v3.7.3` 内置经过双核并发加固的零降级米家蓝牙协议栈（`daikin_miot`），在**丝毫不影响 ESPHome 蓝牙代理与 `0x2A` Mesh 网关**的前提下，支持把大金的实时传感器数据同步进米家 App，用于触发米家云端/中枢智能场景与查看历史曲线。
 
 ### 3.1 三种运行模式（`Mijia Mode 米家蓝牙同步`）
 - **`关闭`（默认）**：完全不发送米家广播、不初始化加密上下文，与纯 ESPHome 固件一致；
