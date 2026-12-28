@@ -1,3 +1,3 @@
-d96f0a969eb3f06be0cfadb139f924df7f3027a5faab256a34df13c987faad05  daikin-bry88ab151k-v3.7.3.ota.bin
-b8fe4c89f18b9cd9dc153e25187cbd1f4403143ce7a806bdc3c36dae92098b0f  daikin-bry88ab151k-v3.7.3.factory.bin
+9ab190f682317791c456ea31706c7c8a10e18ea1d4d2d2ec60945c1d26853189  daikin-bry88ab151k-v3.7.4.ota.bin
+521584dcfb671c694f78f6d8d9260c41d57d2df5eb402506ab152d07d3e38113  daikin-bry88ab151k-v3.7.4.factory.bin
 a92b59d7d16f6290ece857cd2acd0e9ad6ab9f1167eee435f493f0640c3ecca7  daikin_stock_ota.py
