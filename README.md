@@ -3,7 +3,9 @@
 **不用撬外壳、不用焊引脚、不用 USB 转 TTL 刷机线、不接任何电脑串口——原装机身插电，一根取卡针触发隐藏 Wi-Fi 即可全程无线首刷！**  
 将大金（Daikin）家用空气质量检测仪 **`BRY88AB151K`** 直接无线升级为 **ESPHome `2026.12.2` / ESP-IDF `6.1.1`** 固件，约 30 秒变成全能本地环境监测、蓝牙 Mesh 网关与可选米家蓝牙同步节点。
 
-[中文说明](#目录) · [English Summary](#english-summary) · [保姆级安装刷机手册](docs/INSTALL.md) · [校准、蓝牙与米家同步教程](docs/TUTORIAL.md) · [常见问题 FAQ](docs/FAQ.md)
+[中文说明](#目录) · [English Summary](#english-summary) · [保姆级安装刷机手册](docs/INSTALL.md) · [AA 预览版](docs/BRY88AA151K_PREVIEW.md) · [校准、蓝牙与米家同步教程](docs/TUTORIAL.md) · [常见问题 FAQ](docs/FAQ.md)
+
+> 🧪 **`BRY88AA151K` 完整功能预览版已开放测试**：AA 与 AB 的温湿度/TVOC、按键和 CO₂ 灯硬件定义不同，请仅从 Pre-release **[`v3.7.4-aa-preview.1`](https://github.com/elvin-li/esphome-daikin-bry88ab151k/releases/tag/v3.7.4-aa-preview.1)** 下载 `daikin-bry88aa151k-*.ota.bin`。该版本已通过完整编译与自动测试，但尚待 AA 实机验证；刷前请阅读 [AA 预览版说明与回报清单](docs/BRY88AA151K_PREVIEW.md)。
 
 > 🔥 **一句话总结：真正免拆机 × 超低成本 ESPHome 神机**  
 > - **零拆机门槛**：不需要拆开黏合/卡扣外壳，也不用找主板 `GPIO0 / RX / TX` 焊盘，新买二手到手插上自带 USB 电源线就能直接无线刷机；后续升级全部走 ESPHome 无线 OTA。  
@@ -16,7 +18,8 @@
 ## 目录
 
 - [关联项目与生态选型](#关联项目与生态选型)
-- [预编译固件直接下载（`v3.7.4`）](#预编译固件直接下载v373)
+- [`BRY88AA151K` 完整功能预览版](#bry88aa151k-完整功能预览版)
+- [预编译固件直接下载（`v3.7.4`）](#预编译固件直接下载v374)
 - [核心特性](#核心特性)
 - [一、免拆机原厂无线 OTA 刷机速览](#一免拆机原厂无线-ota-刷机速览)
 - [二、可选：有线串口刷写（拆机 `factory.bin`）](#二可选有线串口刷写拆机-factorybin)
@@ -34,6 +37,21 @@
 | **[ESPHome Daikin BRY88AB151K](https://github.com/elvin-li/esphome-daikin-bry88ab151k)**（当前项目） | 大金空气质量检测仪免拆机无线直刷 ESPHome 预编译固件 | 提供精准环境监测 + 边缘去噪 Active 蓝牙代理 + 小米 BLE Mesh `0x2A` 发射器 + 可选米家蓝牙同步硬件节点 |
 | **[UniHome](https://github.com/elvin-li/unihome)** | 全屋多生态本地统一 HA 集成（15+ 品牌直连 / WebRTC / BLE Mesh / 能源 / AI） | **最佳搭档**：原生内置大金四色空气光谱可视化面板，并自动把每台检测仪纳入 ESPHome 蓝牙 Mesh 代理池（支持 `0x2A` 强信号单发空口裁剪） |
 | **[ESPHome Xiaomi Mesh](https://github.com/elvin-li/esphome-xiaomi-mesh)** | 用普通 ESP32 蓝牙代理免网关本地接入小米 BLE Mesh 1.0/2.0 与被动蓝牙 | 本固件直接内置其 `xiaomi_mesh_adv` 组件；不装 UniHome 时可单独装它对接本检测仪的 `0x2A` 发射能力 |
+
+---
+
+## `BRY88AA151K` 完整功能预览版
+
+`BRY88AA151K` 不能使用下方 AB 稳定版固件。AA 版的 HDC1080 与颗粒物模块共用 `GPIO23/22` I²C，TVOC 是 `GPIO34` ADC 上的 TGS2602，背键为 `GPIO19`，CO₂ 灯为 `GPIO5`。误刷 AB 固件会让温度、湿度和 TVOC 持续显示 `nan`/`unknown`。
+
+现提供独立 Pre-release **[`v3.7.4-aa-preview.1`](https://github.com/elvin-li/esphome-daikin-bry88ab151k/releases/tag/v3.7.4-aa-preview.1)**：
+
+| 文件 | 大小 | SHA-256 | 用途 |
+| --- | ---: | --- | --- |
+| `daikin-bry88aa151k-v3.7.4.ota.bin` | `1,262,160 B` | `320374c9a01d82d307884f593c8affc443577bf67b5c54aec721e7918beba932` | 原厂无线首刷或现有 ESPHome OTA |
+| `daikin-bry88aa151k-v3.7.4.factory.bin` | `1,327,696 B` | `d04b667e656825233d7d19a7dc4b6dfb0353448a121a9e1d85ae27e2fc8ff406` | 仅供拆机串口烧录 |
+
+AA 预览版保留 CO₂、PM2005/PM2105 自动识别、四色灯、蓝牙代理、小米 BLE Mesh、米家同步与 OTA，并新增 TGS2602 45 秒预热、动态清洁空气基线和热重启 RTC 基线恢复。该版本已通过完整编译、镜像/凭据检查和自动测试，但**尚待 AA 实机验证**。刷机步骤、硬件差异和反馈清单见 [`docs/BRY88AA151K_PREVIEW.md`](docs/BRY88AA151K_PREVIEW.md)。
 
 ---
 
@@ -161,7 +179,7 @@ esptool --chip esp32 --baud 460800 write_flash -z 0x0 daikin-bry88ab151k-v3.7.4.
 
 ## 致谢、文档与使用说明
 
-- **文档导航**：[保姆级安装刷机手册](docs/INSTALL.md) · [传感器校准、蓝牙代理与米家同步教程](docs/TUTORIAL.md) · [完整 FAQ](docs/FAQ.md)
+- **文档导航**：[保姆级安装刷机手册](docs/INSTALL.md) · [AA 完整功能预览版](docs/BRY88AA151K_PREVIEW.md) · [传感器校准、蓝牙代理与米家同步教程](docs/TUTORIAL.md) · [完整 FAQ](docs/FAQ.md)
 - **致谢参考**：小米 BLE Mesh `0x2A` ADV-Bearer 组件来自 [elvin-li/esphome-xiaomi-mesh](https://github.com/elvin-li/esphome-xiaomi-mesh)；米家 BLE Standard Auth / Spec v2 协议参考 [miot-ble-sdk](https://github.com/haohaozi328-arch/miot-ble-sdk) 与 [airm_daikin_ss006](https://github.com/Van64-A/airm_daikin_ss006)
 - **使用说明**：本仓库仅发布**已编译好的零凭据二进制固件（`.ota.bin` / `.factory.bin`）**及配套刷机工具（`tools/daikin_stock_ota.py`），**不开源固件源代码**；免费供个人非商业学习与自用。
 
@@ -170,6 +188,8 @@ esptool --chip esp32 --baud 460800 write_flash -z 0x0 daikin-bry88ab151k-v3.7.4.
 ## English Summary
 
 **Wirelessly flash the Daikin `BRY88AB151K` indoor air quality monitor to ESPHome `2026.12.2` / ESP-IDF `6.1.1` (`v3.7.4`) with zero soldering or disassembly!**
+
+- **BRY88AA151K Preview**: A separate, model-specific `v3.7.4-aa-preview.1` prerelease is available for hardware using HDC1080 on the shared GPIO23/22 I²C bus and analog TGS2602 TVOC on GPIO34. It has passed build and automated validation but still needs device testing. Never flash the AB image onto an AA unit; see the [AA preview guide](docs/BRY88AA151K_PREVIEW.md).
 
 - **Zero-Disassembly Stock Wi-Fi Flashing**: Trigger the hidden stock `daikin!xxxxxxxx` AP & TCP `:8555` service via the rear pinhole (`3 × 3s` holds), probe the accepted `SV.xx` label with `tools/daikin_stock_ota.py` (Python stdlib only), and upload `daikin-bry88ab151k-v3.7.4.ota.bin` (`1,257,952 B`). On first boot, connect to `daikin-bry88ab151k-<MAC6>` (`http://192.168.4.1/`) to persist your 2.4 GHz Wi-Fi into NVS Flash.
 - **BTDM MAC+Payload Scan Dedup, Zero-Heap 31B Raw ADV TX & Zero-Flash-Wear Architecture (`v3.7.4`)**: Built on ESPHome `2026.12.2` / ESP-IDF `6.1.1` with controller-level `DATA_DEVICE` (MAC+payload) scan deduplication (`3s` refresh, `BLE_MESH_SCAN_DUPL_EN=n`), strict config-only NVS writes (`0` Flash logging/coredumps, `RTC_NOINIT` SGP30 eCO2/TVOC baseline bridge, `32768`-step Mijia `fcnt` reserve), zero-alloc edge BLE advertisement spam filter (`BLE Filter 蓝牙杂波过滤`), `+3,072 B` runtime contiguous DRAM, per-bank `heap_caps_walk` DRAM fragmentation telemetry, and 180s `ondemand_mdns`. Coexists seamlessly with **Active Bluetooth Proxy (2 dedicated client slots) + `xiaomi_mesh_adv` (P0 `0x2A` `send_mesh_pdu` 2-seg fast burst & `send_raw_hex` 31B BLE ADV GAP arbiter)** for [UniHome](https://github.com/elvin-li/unihome) & [esphome-xiaomi-mesh](https://github.com/elvin-li/esphome-xiaomi-mesh).
